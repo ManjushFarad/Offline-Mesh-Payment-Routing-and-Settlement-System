@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Double-Entry Ledger — UPI Offline Mesh</title>
+    <style>
+        :root { color-scheme: light; --ink: #172b3a; --muted: #617582; --line: #dce7e7; --canvas: #f2f7f6; }
+        * { box-sizing: border-box; }
+        body { margin: 0; padding: clamp(16px, 3vw, 36px); background: radial-gradient(ellipse at top left, #e4f5f0 0, transparent 36%), var(--canvas); color: var(--ink); font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; line-height: 1.5; }
+        main { width: 100%; max-width: 1600px; margin: 0 auto; }
+        .top { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 22px; }
+        h1 { margin: 0; color: #123b43; font-size: clamp(1.7rem, 3vw, 2.35rem); letter-spacing: -.04em; }
+        h2 { margin: 0 0 8px; color: #155b5a; font-size: 1.1rem; }
+        p { margin: 8px 0 0; color: var(--muted); }
+        .back { display: inline-flex; align-items: center; min-height: 42px; padding: 10px 15px; border: 1px solid #b8d9d3; border-radius: 9px; background: #fff; color: #12645e; font-size: .9rem; font-weight: 700; text-decoration: none; white-space: nowrap; }
+        .back:hover { background: #e5f3f1; }
+        .panel { min-width: 0; padding: clamp(16px, 2.2vw, 24px); border: 1px solid var(--line); border-radius: 16px; background: #fff; box-shadow: 0 8px 24px rgba(24, 65, 70, .055); }
+        .table-wrap { overflow-x: auto; }
+        table { width: 100%; min-width: 850px; border-collapse: collapse; font-size: .88rem; }
+        th, td { padding: 11px 10px; border-bottom: 1px solid #e8eeee; text-align: left; white-space: nowrap; }
+        th { background: #f7faf9; color: #667b82; font-size: .7rem; font-weight: 750; letter-spacing: .07em; text-transform: uppercase; }
+        tbody tr:hover { background: #f7fbfa; }
+        .debit { color: #bd3e42; font-weight: 700; }
+        .credit { color: #16805c; font-weight: 700; }
+        .amount { font-family: Consolas, monospace; font-weight: 700; }
+        .hash { max-width: 300px; overflow: hidden; color: #617582; font: .75rem Consolas, monospace; text-overflow: ellipsis; }
+        .empty { padding: 30px 12px; color: var(--muted); text-align: center; }
+        @media (max-width: 560px) { body { padding: 12px; } .top { align-items: flex-start; flex-direction: column; } .panel { padding: 15px; border-radius: 12px; } }
+    </style>
+</head>
+<body>
+<main>
+    <header class="top">
+        <div>
+            <h1>📒 Double-Entry Ledger</h1>
+            <p>Each settled payment creates a debit for the sender and a matching credit for the receiver.</p>
+        </div>
+        <a class="back" href="/">← Back to Dashboard</a>
+    </header>
+    <section class="panel">
+        <h2>Ledger Entries</h2>
+        <p>Entries sharing a packet hash belong to the same payment. Rejected payments do not create ledger entries.</p>
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>Entry ID</th><th>Packet Hash</th><th>Account</th><th>Entry Type</th><th>Amount</th><th>Recorded</th></tr></thead>
+                <tbody>
+                <tr th:each="entry : ${entries}">
+                    <td th:text="${entry.id}"></td>
+                    <td class="hash" th:text="${entry.packetHash}" th:title="${entry.packetHash}"></td>
+                    <td th:text="${entry.accountVpa}"></td>
+                    <td th:class="${entry.entryType.name() == 'DEBIT' ? 'debit' : 'credit'}" th:text="${entry.entryType}"></td>
+                    <td class="amount" th:text="|₹${entry.amount}|"></td>
+                    <td th:text="${entry.createdAt}"></td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(entries)}"><td class="empty" colspan="6">No ledger entries yet. Settle a payment from the dashboard to create the first debit and credit.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+</body>
+</html>
