@@ -8,4 +8,6 @@ public interface LedgerEntryRepository
         extends JpaRepository<LedgerEntry, Long> {
 
     List<LedgerEntry> findByPacketHash(String packetHash);
+
+    List<LedgerEntry> findAllByOrderByCreatedAtDesc();
 }
